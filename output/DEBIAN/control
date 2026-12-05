@@ -1,0 +1,18 @@
+Source: open-idea
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://openidea.sh
+Package: open-idea
+Version: openidea_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: OPENIDEA_DEPENDS
+Description: IntelliJ IDEA-style IDE rebuilt in Rust
+ OpenIDEA is an open source IDE with an IntelliJ IDEA-style keymap, tool
+ windows and search everywhere, in a fast native app: editor, code insight,
+ debugger, Git, terminal, and database and HTTP clients for more than 60
+ languages. It is an independent project, not affiliated with JetBrains.
+ .
+ The command is openidea. Updates come through apt. The in-app updater
+ installs upstream's own package of the same name; apt returns to this
+ repository's build with the next release.

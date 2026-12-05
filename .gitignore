@@ -1,0 +1,21 @@
+# .deb Packages
+*.deb
+*.deb.sig
+*.deb.minisig
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+OpenIDEA_*_amd64/
+OpenIDEA_*_arm64/
+open-idea-*/
+openidea-*/
+/usr/
+/DEBIAN/
+/t/
+
+.idea/*
+.DS_Store
