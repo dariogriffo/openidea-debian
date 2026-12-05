@@ -1,0 +1,48 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+OPENIDEA_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+OPENIDEA_RELEASE := OpenIDEA_$(OPENIDEA_VERSION)_$(DEB_HOST_ARCH)
+OPENIDEA_URL := https://github.com/l0ng-ai/openidea/releases/download/v$(OPENIDEA_VERSION)/$(OPENIDEA_RELEASE).deb
+# Upstream's Tauri updater key (minisign, key id 1B9E41AE9F876B6D), from its
+# src-tauri/tauri.conf.json; see build_debian.sh
+UPSTREAM_MINISIGN_KEY := RWRta4efrkGeG3gDRTGihQWMgPfjld71hicOQ0lFb4r8qdTjADrnC0jA
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@case "$(DEB_HOST_ARCH)" in \
+		amd64|arm64) ;; \
+		*) echo "Unsupported architecture: $(DEB_HOST_ARCH)"; exit 1 ;; \
+	esac
+	wget -q "$(OPENIDEA_URL)" "$(OPENIDEA_URL).sig"
+	base64 -d "$(OPENIDEA_RELEASE).deb.sig" > "$(OPENIDEA_RELEASE).deb.minisig"
+	minisign -V -P "$(UPSTREAM_MINISIGN_KEY)" -x "$(OPENIDEA_RELEASE).deb.minisig" -m "$(OPENIDEA_RELEASE).deb"
+	dpkg-deb -x "$(OPENIDEA_RELEASE).deb" "$(OPENIDEA_RELEASE)"
+	rm -f "$(OPENIDEA_RELEASE).deb" "$(OPENIDEA_RELEASE).deb.sig" "$(OPENIDEA_RELEASE).deb.minisig"
+	[ -f "$(OPENIDEA_RELEASE)/usr/bin/openidea" ] || { echo "Unexpected package layout: $(OPENIDEA_RELEASE)/usr/bin/openidea not found"; exit 1; }
+
+override_dh_auto_install:
+	install -d -m 755 debian/open-idea/usr
+	cp -r "$(OPENIDEA_RELEASE)/usr/." debian/open-idea/usr/
+	sed -i -e "s/^Categories=.*/Categories=Development;IDE;/" \
+	       debian/open-idea/usr/share/applications/OpenIDEA.desktop
+	chmod 755 debian/open-idea/usr/bin/openidea
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf OpenIDEA_*_amd64 OpenIDEA_*_arm64 OpenIDEA_*.deb* || true
+
+# Prebuilt upstream binaries: keep them as shipped. The GStreamer plugin in
+# usr/lib/OpenIDEA is private, so no shlibs/symbols for it; Depends is
+# measured and written out in debian/control.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
+
+override_dh_makeshlibs:
